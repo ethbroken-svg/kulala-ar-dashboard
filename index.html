@@ -132,7 +132,7 @@ tr:hover { background: #F8FAFC; }
 
 <script>
 const SHEET_ID = "1B7m3e-oKN-m_D0zHcYAs9SdWYSbaSxAyx2RAarNHH8E";
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MasterData`;
 const PROXY_URL = `https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL)}`;
 const MASTER_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 
@@ -187,7 +187,7 @@ async function loadData() {
       else throw new Error("direct failed");
     } catch (e) {
       const res = await fetch(PROXY_URL);
-      if (!res.ok) throw new Error("Could not fetch sheet. Please share the sheet as Anyone with the link can view.");
+      if (!res.ok) throw new Error("Could not fetch sheet.");
       text = await res.text();
     }
     parties = parseCSV(text);
