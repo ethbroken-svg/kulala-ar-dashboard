@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kulala Sales - AR Dashboard App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kulala Sales - AR Dashboard</title>
 <style>
 :root {
   --navy: #1F4E79;
@@ -12,123 +12,91 @@
   --red: #DC2626;
   --green: #16A34A;
   --whatsapp: #25D366;
-  --bg: #F8FAFC;
+  --bg: #F1F5F9;
   --card: #FFFFFF;
   --text: #1E293B;
   --muted: #64748B;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
-.header { background: var(--navy); color: white; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-.header h1 { font-size: 1.5rem; }
-.header p { opacity: 0.85; font-size: 0.9rem; }
-.btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 20px; }
+.header { background: var(--navy); color: white; padding: 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.header h1 { font-size: 1.3rem; }
+.header p { opacity: 0.85; font-size: 0.8rem; margin-top: 4px; }
+.header-actions { display: flex; gap: 8px; margin-top: 12px; }
+.btn { padding: 12px 16px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem; flex: 1; text-align: center; }
 .btn-primary { background: #3B82F6; color: white; }
-.btn-primary:hover { background: #2563EB; }
 .btn-secondary { background: #64748B; color: white; }
-.btn-secondary:hover { background: #475569; }
-.btn-whatsapp { background: var(--whatsapp); color: white; padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
-.btn-whatsapp:hover { background: #128C7E; }
-.container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--navy); }
-.card h3 { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-.card .value { font-size: 1.8rem; font-weight: 700; }
-.card.overdue { border-left-color: var(--red); }
-.card.overdue .value { color: var(--red); }
-.card.current { border-left-color: var(--green); }
-.card.current .value { color: var(--green); }
-.card.total { border-left-color: var(--orange); }
-.card.total .value { color: var(--orange); }
-.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
-.filter-btn { padding: 8px 16px; border-radius: 20px; border: 2px solid #E2E8F0; background: white; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
-.filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
-.filter-btn:hover:not(.active) { background: #F1F5F9; }
-.search { padding: 10px 14px; border: 1px solid #E2E8F0; border-radius: 8px; width: 260px; font-size: 0.9rem; }
-.table-wrap { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-table { width: 100%; border-collapse: collapse; }
-th { background: var(--navy); color: white; padding: 12px 10px; text-align: left; font-size: 0.8rem; font-weight: 600; }
-td { padding: 10px; border-bottom: 1px solid #F1F5F9; font-size: 0.85rem; }
-tr:hover { background: #F8FAFC; }
-.status-overdue { background: #FEE2E2; color: #991B1B; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-.status-current { background: #DCFCE7; color: #166534; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
-.amount { font-weight: 600; text-align: right; }
-.footer { text-align: center; padding: 20px; color: var(--muted); font-size: 0.8rem; }
-.status-bar { background: #E0F2FE; color: #0369A1; padding: 8px 16px; text-align: center; font-size: 0.85rem; }
+.btn-whatsapp { background: var(--whatsapp); color: white; padding: 8px 12px; font-size: 0.8rem; border-radius: 8px; display: inline-block; text-decoration: none; min-width: 90px; text-align: center; }
+.status-bar { padding: 10px 16px; text-align: center; font-size: 0.85rem; background: #E0F2FE; color: #0369A1; }
 .status-bar.error { background: #FEE2E2; color: #991B1B; }
-.loading { opacity: 0.6; }
+.container { padding: 12px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.card h3 { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+.card .value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+.card.total .value { color: var(--orange); }
+.card.overdue .value { color: var(--red); }
+.card.current .value { color: var(--green); }
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+.filter-btn { padding: 10px 14px; border-radius: 20px; border: 2px solid #E2E8F0; background: white; cursor: pointer; font-weight: 600; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
+.filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+.search { width: 100%; padding: 12px 14px; border: 1px solid #E2E8F0; border-radius: 10px; font-size: 1rem; margin-bottom: 12px; }
+.party-list { display: flex; flex-direction: column; gap: 10px; }
+.party-card { background: white; border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.party-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.party-name { font-weight: 600; font-size: 0.95rem; }
+.party-amount { font-weight: 700; font-size: 1.1rem; color: var(--orange); }
+.party-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+.party-meta span { background: #F1F5F9; padding: 4px 8px; border-radius: 6px; }
+.status-overdue { background: #FEE2E2 !important; color: #991B1B; }
+.status-current { background: #DCFCE7 !important; color: #166534; }
+.party-actions { margin-top: 10px; display: flex; justify-content: flex-end; }
+.footer { text-align: center; padding: 20px 12px; color: var(--muted); font-size: 0.75rem; }
+@media (min-width: 700px) {
+  .cards { grid-template-columns: repeat(5, 1fr); }
+  .container { max-width: 900px; margin: 0 auto; }
+  .party-card { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; }
+  .party-actions { margin-top: 0; }
+}
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div>
-    <h1>Kulala Sales Agency</h1>
-    <p>Account Receivable Dashboard • Live from Google Sheet • As on 26/12/2026</p>
-  </div>
-  <div style="display:flex;gap:8px;">
-    <button class="btn btn-secondary" onclick="loadData()">Refresh Data</button>
-    <button class="btn btn-primary" onclick="updateMasterSheet()">Update Master Sheet</button>
+  <h1>Kulala Sales Agency</h1>
+  <p>Account Receivable • Live Dashboard</p>
+  <div class="header-actions">
+    <button class="btn btn-secondary" onclick="loadData()">Refresh</button>
+    <button class="btn btn-primary" onclick="updateMasterSheet()">Update Sheet</button>
   </div>
 </div>
 
-<div id="statusBar" class="status-bar">Loading data from Google Sheet...</div>
+<div id="statusBar" class="status-bar">Loading data...</div>
 
 <div class="container">
   <div class="cards">
-    <div class="card total">
-      <h3>TOTAL OUTSTANDING</h3>
-      <div class="value" id="totalAmount">₹0</div>
-    </div>
-    <div class="card overdue">
-      <h3>OVERDUE AMOUNT</h3>
-      <div class="value" id="overdueAmount">₹0</div>
-    </div>
-    <div class="card current">
-      <h3>CURRENT AMOUNT</h3>
-      <div class="value" id="currentAmount">₹0</div>
-    </div>
-    <div class="card">
-      <h3>TOTAL PARTIES</h3>
-      <div class="value" id="totalParties">0</div>
-    </div>
-    <div class="card overdue">
-      <h3>OVERDUE PARTIES</h3>
-      <div class="value" id="overdueParties">0</div>
-    </div>
+    <div class="card total"><h3>Total Outstanding</h3><div class="value" id="totalAmount">₹0</div></div>
+    <div class="card overdue"><h3>Overdue</h3><div class="value" id="overdueAmount">₹0</div></div>
+    <div class="card current"><h3>Current</h3><div class="value" id="currentAmount">₹0</div></div>
+    <div class="card"><h3>Parties</h3><div class="value" id="totalParties">0</div></div>
+    <div class="card overdue"><h3>Overdue Parties</h3><div class="value" id="overdueParties">0</div></div>
   </div>
 
-  <div class="filters">
+  <div class="filters" id="filterBar">
     <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="1-15">1-15 Days</button>
-    <button class="filter-btn" data-filter="16-30">16-30 Days</button>
-    <button class="filter-btn" data-filter="30-45">30-45 Days</button>
-    <button class="filter-btn" data-filter="45-90">45-90 Days</button>
-    <button class="filter-btn" data-filter="90+">90+ Days</button>
-    <input type="text" class="search" id="searchBox" placeholder="Search party name...">
+    <button class="filter-btn" data-filter="1-15">1-15</button>
+    <button class="filter-btn" data-filter="16-30">16-30</button>
+    <button class="filter-btn" data-filter="30-45">30-45</button>
+    <button class="filter-btn" data-filter="45-90">45-90</button>
+    <button class="filter-btn" data-filter="90+">90+</button>
   </div>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Party Name</th>
-          <th>Amount</th>
-          <th>Mobile</th>
-          <th>Due Date</th>
-          <th>Days Overdue</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-  </div>
+  <input type="text" class="search" id="searchBox" placeholder="Search party name...">
+
+  <div class="party-list" id="partyList"></div>
 </div>
 
-<div class="footer">
-  Kulala Sales Agency • MO. 99041 29426, 99048 86255 • Data loads live from Google Sheet
-</div>
+<div class="footer">Kulala Sales Agency • Jail Road, Mangrol • MO. 99041 29426</div>
 
 <script>
 const SHEET_ID = "1B7m3e-oKN-m_D0zHcYAs9SdWYSbaSxAyx2RAarNHH8E";
@@ -183,8 +151,7 @@ async function tryFetch(url) {
 async function loadData() {
   const bar = document.getElementById("statusBar");
   bar.className = "status-bar";
-  bar.textContent = "Loading data from Google Sheet...";
-  document.body.classList.add("loading");
+  bar.textContent = "Loading data...";
 
   const urls = [PROXY1, PROXY2, DIRECT_URL];
   let text = null;
@@ -195,27 +162,23 @@ async function loadData() {
       text = await tryFetch(url);
       if (text && text.includes("Party Name")) break;
       text = null;
-    } catch (e) {
-      lastErr = e.message;
-    }
+    } catch (e) { lastErr = e.message; }
   }
 
   try {
-    if (!text) throw new Error(lastErr || "All fetch methods failed");
+    if (!text) throw new Error(lastErr || "Failed to load");
     parties = parseCSV(text);
-    if (parties.length === 0) throw new Error("No data parsed from sheet");
-    bar.textContent = `Loaded ${parties.length} parties from Google Sheet • Last updated just now`;
+    if (parties.length === 0) throw new Error("No data found");
+    bar.textContent = `Loaded ${parties.length} parties`;
     bar.className = "status-bar";
   } catch (err) {
-    bar.textContent = "Error: " + err.message + " • Using offline sample data";
+    bar.textContent = "Error: " + err.message;
     bar.className = "status-bar error";
     parties = [
       {name:"AADIL SORATHIYA", amount:1818, mobile:"9904046368", due:"08/01/2026"},
       {name:"FAYAZ BHAI TAJA (RABHA)", amount:650763, mobile:"8154015187", due:"26/11/2026"},
-      {name:"IQBAL BHAI AMRELIYA 49", amount:149172, mobile:"9904127846", due:"23/11/2026"},
     ];
   }
-  document.body.classList.remove("loading");
   render();
 }
 
@@ -223,8 +186,7 @@ function parseDate(d) {
   if (!d) return null;
   const parts = d.split("/");
   if (parts.length !== 3) return null;
-  const [dd, mm, yyyy] = parts;
-  return new Date(yyyy, mm - 1, dd);
+  return new Date(parts[2], parts[1]-1, parts[0]);
 }
 
 function getDaysOverdue(due) {
@@ -232,17 +194,12 @@ function getDaysOverdue(due) {
   const dueDate = parseDate(due);
   if (!dueDate || isNaN(dueDate)) return 0;
   const today = new Date(2026, 11, 26);
-  const diff = Math.floor((today - dueDate) / (1000 * 60 * 60 * 24));
-  return Math.max(0, diff);
+  return Math.max(0, Math.floor((today - dueDate) / 86400000));
 }
 
-function getStatus(days) {
-  return days > 0 ? "Overdue" : "Current";
-}
+function getStatus(days) { return days > 0 ? "Overdue" : "Current"; }
 
-function formatINR(n) {
-  return "\u20b9" + (n || 0).toLocaleString("en-IN");
-}
+function formatINR(n) { return "\u20b9" + (n||0).toLocaleString("en-IN"); }
 
 function matchesFilter(p) {
   const days = getDaysOverdue(p.due);
@@ -256,39 +213,37 @@ function matchesFilter(p) {
 }
 
 function render() {
-  const filtered = parties.filter(p => {
-    const matchSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesFilter(p) && matchSearch;
-  });
+  const filtered = parties.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()) && matchesFilter(p));
 
-  const total = parties.reduce((s, p) => s + (p.amount || 0), 0);
-  const overdueAmt = parties.filter(p => getDaysOverdue(p.due) > 0).reduce((s, p) => s + (p.amount || 0), 0);
-  const currentAmt = total - overdueAmt;
-  const overdueCount = parties.filter(p => getDaysOverdue(p.due) > 0).length;
-
+  const total = parties.reduce((s,p)=>s+(p.amount||0),0);
+  const overdueAmt = parties.filter(p=>getDaysOverdue(p.due)>0).reduce((s,p)=>s+(p.amount||0),0);
   document.getElementById("totalAmount").textContent = formatINR(total);
   document.getElementById("overdueAmount").textContent = formatINR(overdueAmt);
-  document.getElementById("currentAmount").textContent = formatINR(currentAmt);
+  document.getElementById("currentAmount").textContent = formatINR(total - overdueAmt);
   document.getElementById("totalParties").textContent = parties.length;
-  document.getElementById("overdueParties").textContent = overdueCount;
+  document.getElementById("overdueParties").textContent = parties.filter(p=>getDaysOverdue(p.due)>0).length;
 
-  const tbody = document.getElementById("tableBody");
-  tbody.innerHTML = filtered.map(p => {
+  const list = document.getElementById("partyList");
+  list.innerHTML = filtered.map(p => {
     const days = getDaysOverdue(p.due);
     const status = getStatus(days);
-    const waLink = p.mobile
-      ? `https://wa.me/91${p.mobile}?text=${encodeURIComponent(`Dear ${p.name},\n\nYour outstanding amount with Kulala Sales Agency is Rs. ${(p.amount||0).toLocaleString("en-IN")}${p.due ? " due on " + p.due : ""}.\n\nPlease clear the payment at the earliest.\n\nThank you,\nKulala Sales Agency\nJail Road, Mangrol`)}`
-      : null;
-    return `<tr>
-      <td>${p.name}</td>
-      <td class="amount">${formatINR(p.amount)}</td>
-      <td>${p.mobile || "\u2014"}</td>
-      <td>${p.due || "\u2014"}</td>
-      <td>${days > 0 ? days : "\u2014"}</td>
-      <td><span class="${status === "Overdue" ? "status-overdue" : "status-current"}">${status}</span></td>
-      <td>${waLink ? `<a href="${waLink}" target="_blank" class="btn btn-whatsapp">WhatsApp</a>` : "\u2014"}</td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="7" style="text-align:center;padding:20px;color:#64748B;">No parties found</td></tr>`;
+    const wa = p.mobile ? `https://wa.me/91${p.mobile}?text=${encodeURIComponent(`Dear ${p.name},\n\nYour outstanding amount with Kulala Sales Agency is Rs. ${(p.amount||0).toLocaleString("en-IN")}${p.due?" due on "+p.due:""}.\n\nPlease clear the payment at the earliest.\n\nThank you,\nKulala Sales Agency`)}` : null;
+    return `<div class="party-card">
+      <div class="party-top">
+        <div class="party-name">${p.name}</div>
+        <div class="party-amount">${formatINR(p.amount)}</div>
+      </div>
+      <div class="party-meta">
+        <span class="${status==='Overdue'?'status-overdue':'status-current'}">${status}</span>
+        ${days>0?`<span>${days} days overdue</span>`:''}
+        ${p.due?`<span>Due: ${p.due}</span>`:''}
+        ${p.mobile?`<span>${p.mobile}</span>`:''}
+      </div>
+      <div class="party-actions">
+        ${wa?`<a href="${wa}" target="_blank" class="btn-whatsapp">WhatsApp</a>`:'<span style="color:#94A3B8;font-size:0.8rem">No mobile</span>'}
+      </div>
+    </div>`;
+  }).join("") || `<div style="text-align:center;padding:30px;color:#64748B;">No parties found</div>`;
 }
 
 document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -305,9 +260,7 @@ document.getElementById("searchBox").addEventListener("input", e => {
   render();
 });
 
-function updateMasterSheet() {
-  window.open(MASTER_SHEET_URL, "_blank");
-}
+function updateMasterSheet() { window.open(MASTER_SHEET_URL, "_blank"); }
 
 loadData();
 </script>
