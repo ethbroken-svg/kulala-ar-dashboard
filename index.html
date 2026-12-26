@@ -132,8 +132,9 @@ tr:hover { background: #F8FAFC; }
 
 <script>
 const SHEET_ID = "1B7m3e-oKN-m_D0zHcYAs9SdWYSbaSxAyx2RAarNHH8E";
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MasterData`;
-const PROXY_URL = `https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL)}`;
+const DIRECT_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=MasterData`;
+const PROXY1 = `https://corsproxy.io/?${encodeURIComponent(DIRECT_URL)}`;
+const PROXY2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(DIRECT_URL)}`;
 const MASTER_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 
 let parties = [];
@@ -173,25 +174,36 @@ function parseCSVLine(line) {
   return result;
 }
 
+async function tryFetch(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.text();
+}
+
 async function loadData() {
   const bar = document.getElementById("statusBar");
   bar.className = "status-bar";
   bar.textContent = "Loading data from Google Sheet...";
   document.body.classList.add("loading");
 
-  try {
-    let text = "";
+  const urls = [PROXY1, PROXY2, DIRECT_URL];
+  let text = null;
+  let lastErr = "";
+
+  for (const url of urls) {
     try {
-      const res = await fetch(CSV_URL);
-      if (res.ok) text = await res.text();
-      else throw new Error("direct failed");
+      text = await tryFetch(url);
+      if (text && text.includes("Party Name")) break;
+      text = null;
     } catch (e) {
-      const res = await fetch(PROXY_URL);
-      if (!res.ok) throw new Error("Could not fetch sheet.");
-      text = await res.text();
+      lastErr = e.message;
     }
+  }
+
+  try {
+    if (!text) throw new Error(lastErr || "All fetch methods failed");
     parties = parseCSV(text);
-    if (parties.length === 0) throw new Error("No data found in the sheet.");
+    if (parties.length === 0) throw new Error("No data parsed from sheet");
     bar.textContent = `Loaded ${parties.length} parties from Google Sheet • Last updated just now`;
     bar.className = "status-bar";
   } catch (err) {
