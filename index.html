@@ -132,8 +132,8 @@ tr:hover { background: #F8FAFC; }
 
 <script>
 const SHEET_ID = "1B7m3e-oKN-m_D0zHcYAs9SdWYSbaSxAyx2RAarNHH8E";
-const SHEET_NAME = "MasterData";
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${SHEET_NAME}`;
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+const PROXY_URL = `https://api.allorigins.win/raw?url=${encodeURIComponent(CSV_URL)}`;
 const MASTER_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 
 let parties = [];
@@ -180,9 +180,16 @@ async function loadData() {
   document.body.classList.add("loading");
 
   try {
-    const res = await fetch(CSV_URL);
-    if (!res.ok) throw new Error("Could not fetch sheet. Make sure the sheet is shared (Anyone with the link can view).");
-    const text = await res.text();
+    let text = "";
+    try {
+      const res = await fetch(CSV_URL);
+      if (res.ok) text = await res.text();
+      else throw new Error("direct failed");
+    } catch (e) {
+      const res = await fetch(PROXY_URL);
+      if (!res.ok) throw new Error("Could not fetch sheet. Please share the sheet as Anyone with the link can view.");
+      text = await res.text();
+    }
     parties = parseCSV(text);
     if (parties.length === 0) throw new Error("No data found in the sheet.");
     bar.textContent = `Loaded ${parties.length} parties from Google Sheet • Last updated just now`;
