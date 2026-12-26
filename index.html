@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kulala Sales - AR Dashboard App</title>
+<style>
+:root {
+  --navy: #1F4E79;
+  --teal: #0D9488;
+  --orange: #EA580C;
+  --red: #DC2626;
+  --green: #16A34A;
+  --whatsapp: #25D366;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --muted: #64748B;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.header { background: var(--navy); color: white; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.header h1 { font-size: 1.5rem; }
+.header p { opacity: 0.85; font-size: 0.9rem; }
+.btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+.btn-primary { background: #3B82F6; color: white; }
+.btn-primary:hover { background: #2563EB; }
+.btn-whatsapp { background: var(--whatsapp); color: white; padding: 6px 12px; font-size: 0.8rem; border-radius: 6px; }
+.btn-whatsapp:hover { background: #128C7E; }
+.container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 4px solid var(--navy); }
+.card h3 { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.card .value { font-size: 1.8rem; font-weight: 700; }
+.card.overdue { border-left-color: var(--red); }
+.card.overdue .value { color: var(--red); }
+.card.current { border-left-color: var(--green); }
+.card.current .value { color: var(--green); }
+.card.total { border-left-color: var(--orange); }
+.card.total .value { color: var(--orange); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.filter-btn { padding: 8px 16px; border-radius: 20px; border: 2px solid #E2E8F0; background: white; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+.filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+.filter-btn:hover:not(.active) { background: #F1F5F9; }
+.search { padding: 10px 14px; border: 1px solid #E2E8F0; border-radius: 8px; width: 260px; font-size: 0.9rem; }
+.table-wrap { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--navy); color: white; padding: 12px 10px; text-align: left; font-size: 0.8rem; font-weight: 600; }
+td { padding: 10px; border-bottom: 1px solid #F1F5F9; font-size: 0.85rem; }
+tr:hover { background: #F8FAFC; }
+.status-overdue { background: #FEE2E2; color: #991B1B; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.status-current { background: #DCFCE7; color: #166534; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+.amount { font-weight: 600; text-align: right; }
+.footer { text-align: center; padding: 20px; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Kulala Sales Agency</h1>
+    <p>Account Receivable Dashboard • Jail Road, Mangrol • As on 26/12/2026</p>
+  </div>
+  <button class="btn btn-primary" onclick="updateMasterSheet()">Update Master Sheet</button>
+</div>
+
+<div class="container">
+  <div class="cards">
+    <div class="card total">
+      <h3>TOTAL OUTSTANDING</h3>
+      <div class="value" id="totalAmount">₹0</div>
+    </div>
+    <div class="card overdue">
+      <h3>OVERDUE AMOUNT</h3>
+      <div class="value" id="overdueAmount">₹0</div>
+    </div>
+    <div class="card current">
+      <h3>CURRENT AMOUNT</h3>
+      <div class="value" id="currentAmount">₹0</div>
+    </div>
+    <div class="card">
+      <h3>TOTAL PARTIES</h3>
+      <div class="value" id="totalParties">0</div>
+    </div>
+    <div class="card overdue">
+      <h3>OVERDUE PARTIES</h3>
+      <div class="value" id="overdueParties">0</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="1-15">1-15 Days</button>
+    <button class="filter-btn" data-filter="16-30">16-30 Days</button>
+    <button class="filter-btn" data-filter="30-45">30-45 Days</button>
+    <button class="filter-btn" data-filter="45-90">45-90 Days</button>
+    <button class="filter-btn" data-filter="90+">90+ Days</button>
+    <input type="text" class="search" id="searchBox" placeholder="Search party name...">
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Party Name</th>
+          <th>Amount</th>
+          <th>Mobile</th>
+          <th>Due Date</th>
+          <th>Days Overdue</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  Kulala Sales Agency • MO. 99041 29426, 99048 86255 • Click WhatsApp buttons to send reminders
+</div>
+
+<script>
+const parties = [
+  {name:"AADIL SORATHIYA", amount:1818, mobile:"9904046368", due:"08/01/2026"},
+  {name:"AARIF BHAI SAIYEED", amount:500, mobile:"7698304605", due:""},
+  {name:"ABA ADAM MANSUR 298", amount:1677, mobile:"9714077620", due:"14/02/2026"},
+  {name:"ABA SAHEB GARIBA", amount:1700, mobile:"9904129360", due:""},
+  {name:"ABBAS AHMAD HASA", amount:430, mobile:"9924145841", due:"18/08/2025"},
+  {name:"ABBAS BHAI BHATA DALLA", amount:4149, mobile:"9016514107", due:"05/12/2026"},
+  {name:"ABBAS BHAI GAJERIYA", amount:270, mobile:"9824041486", due:"26/12/2025"},
+  {name:"ABBAS BHIMA (PLMBR)", amount:6093, mobile:"8690741093", due:"21/10/2026"},
+  {name:"ABDUL RAZZAK THARA", amount:21725, mobile:"9924330045", due:"05/01/2027"},
+  {name:"ABDULHAQ PATHAN 20", amount:36840, mobile:"", due:""},
+  {name:"AHAMAD GHAMERIYA", amount:57572, mobile:"", due:"23/12/2026"},
+  {name:"ALAD RIZWAN ALAD", amount:40326, mobile:"8200722937", due:"02/01/2027"},
+  {name:"FARUK BHAI BILLI", amount:57829, mobile:"6353285769", due:"26/12/2026"},
+  {name:"FARUK GAJERIYA 19", amount:65640, mobile:"9824083296", due:"23/12/2026"},
+  {name:"FAYAZ BHAI TAJA (RABHA)", amount:650763, mobile:"8154015187", due:"26/11/2026"},
+  {name:"HANIF BHAI THARA", amount:14297, mobile:"9824950220", due:"24/12/2026"},
+  {name:"HANIF CHINA", amount:22945, mobile:"9106604141", due:"23/12/2026"},
+  {name:"HARUN BHAI BHATA", amount:25280, mobile:"9904034269", due:"24/12/2026"},
+  {name:"HARUN DABIYAL 40", amount:35838, mobile:"9723513176", due:""},
+  {name:"HASAM KHUMAR", amount:109279, mobile:"9924838805", due:"20/12/2026"},
+  {name:"HAVABEN ABDUL AMRELIYA", amount:42243, mobile:"9265780564", due:"28/11/2026"},
+  {name:"IBRAHIMBHAI BHATA NOBEL 445", amount:197042, mobile:"", due:"21/12/2026"},
+  {name:"ILYAS BHAI MATTHA", amount:44151, mobile:"9904770805", due:"02/01/2027"},
+  {name:"IMRAN AMRELIYA", amount:45121, mobile:"9904577220", due:"06/11/2026"},
+  {name:"IQBAL BHAI AMRELIYA 49", amount:149172, mobile:"9904127846", due:"23/11/2026"},
+  {name:"IQBAL BHAI BAKHAI CONTRACTER", amount:123004, mobile:"8160040736", due:"21/12/2026"},
+  {name:"IQBAL BHAI CHANDA", amount:58814, mobile:"9904768423", due:"27/12/2026"},
+  {name:"KABADI FARUK BHAI (BICHARA)", amount:100345, mobile:"", due:"08/12/2026"},
+  {name:"KABADI FARUK BHAI (ADAM)", amount:77515, mobile:"9904886255", due:"25/06/2026"},
+  {name:"KABADI FARUK BHAI (TAQWA)", amount:78700, mobile:"", due:"18/11/2026"},
+  {name:"SAGAR REWAINDING SULEMAN BHAI", amount:185641, mobile:"9328316227", due:"23/12/2026"},
+  {name:"SALIM BHAI FAKIRA", amount:102295, mobile:"9904392186", due:"20/12/2026"},
+  {name:"UMMER GUJRATI 11", amount:195726, mobile:"9722875587", due:""},
+  {name:"YUNUS BHAI BAKHAI", amount:66930, mobile:"9924963512", due:"31/12/2026"},
+  {name:"ZARIYAWADA JAMA MASJID", amount:46975, mobile:"9624772812", due:"02/01/2027"},
+];
+
+const MASTER_SHEET_URL = "https://docs.google.com/spreadsheets/d/1-MXDOADCqM1XsDkUfrrtMUct0x6L2DfjYv-bq1SaZuc/edit";
+
+function parseDate(d) {
+  if (!d) return null;
+  const [dd, mm, yyyy] = d.split("/");
+  return new Date(yyyy, mm-1, dd);
+}
+
+function getDaysOverdue(due) {
+  if (!due) return 0;
+  const dueDate = parseDate(due);
+  const today = new Date(2026, 11, 26);
+  const diff = Math.floor((today - dueDate) / (1000*60*60*24));
+  return Math.max(0, diff);
+}
+
+function getStatus(days) {
+  return days > 0 ? "Overdue" : "Current";
+}
+
+function formatINR(n) {
+  return "\u20b9" + n.toLocaleString("en-IN");
+}
+
+let currentFilter = "all";
+let searchTerm = "";
+
+function matchesFilter(p) {
+  const days = getDaysOverdue(p.due);
+  if (currentFilter === "all") return true;
+  if (currentFilter === "1-15") return days >= 1 && days <= 15;
+  if (currentFilter === "16-30") return days >= 16 && days <= 30;
+  if (currentFilter === "30-45") return days >= 31 && days <= 45;
+  if (currentFilter === "45-90") return days >= 46 && days <= 90;
+  if (currentFilter === "90+") return days > 90;
+  return true;
+}
+
+function render() {
+  const filtered = parties.filter(p => {
+    const matchSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesFilter(p) && matchSearch;
+  });
+
+  const total = parties.reduce((s, p) => s + p.amount, 0);
+  const overdueAmt = parties.filter(p => getDaysOverdue(p.due) > 0).reduce((s, p) => s + p.amount, 0);
+  const currentAmt = total - overdueAmt;
+  const overdueCount = parties.filter(p => getDaysOverdue(p.due) > 0).length;
+
+  document.getElementById("totalAmount").textContent = formatINR(total);
+  document.getElementById("overdueAmount").textContent = formatINR(overdueAmt);
+  document.getElementById("currentAmount").textContent = formatINR(currentAmt);
+  document.getElementById("totalParties").textContent = parties.length;
+  document.getElementById("overdueParties").textContent = overdueCount;
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = filtered.map(p => {
+    const days = getDaysOverdue(p.due);
+    const status = getStatus(days);
+    const waLink = p.mobile 
+      ? `https://wa.me/91${p.mobile}?text=${encodeURIComponent(`Dear ${p.name},\n\nYour outstanding amount with Kulala Sales Agency is Rs. ${p.amount.toLocaleString("en-IN")}${p.due ? " due on " + p.due : ""}.\n\nPlease clear the payment at the earliest.\n\nThank you,\nKulala Sales Agency\nJail Road, Mangrol`)}`
+      : null;
+    return `<tr>
+      <td>${p.name}</td>
+      <td class="amount">${formatINR(p.amount)}</td>
+      <td>${p.mobile || "\u2014"}</td>
+      <td>${p.due || "\u2014"}</td>
+      <td>${days > 0 ? days : "\u2014"}</td>
+      <td><span class="${status === "Overdue" ? "status-overdue" : "status-current"}">${status}</span></td>
+      <td>${waLink ? `<a href="${waLink}" target="_blank" class="btn btn-whatsapp">WhatsApp</a>` : "\u2014"}</td>
+    </tr>`;
+  }).join("");
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById("searchBox").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  render();
+});
+
+function updateMasterSheet() {
+  window.open(MASTER_SHEET_URL, "_blank");
+}
+
+render();
+</script>
+</body>
+</html>
