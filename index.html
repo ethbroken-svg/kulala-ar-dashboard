@@ -81,7 +81,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
     <button class="filter-btn" data-filter="90+">90+</button>
   </div>
 
-  <input type="text" class="search" id="searchBox" placeholder="Search party name...">
+  <input type="text" class="search" id="searchBox" placeholder="Search name, amount, mobile, date...">
 
   <div class="party-list" id="partyList"></div>
 
@@ -209,8 +209,24 @@ function matchesFilter(p) {
   return true;
 }
 
+function matchesSearch(p) {
+  if (!searchTerm) return true;
+  const term = searchTerm.toLowerCase();
+  const fields = [
+    p.name || "",
+    String(p.amount || ""),
+    p.mobile || "",
+    p.due || "",
+    p.bill || "",
+    p.notes || "",
+    getStatus(getDaysOverdue(p.due)),
+    String(getDaysOverdue(p.due))
+  ].join(" ").toLowerCase();
+  return fields.includes(term);
+}
+
 function render() {
-  const filtered = parties.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()) && matchesFilter(p));
+  const filtered = parties.filter(p => matchesSearch(p) && matchesFilter(p));
 
   const total = parties.reduce((s,p)=>s+(p.amount||0),0);
   const overdueAmt = parties.filter(p=>getDaysOverdue(p.due)>0).reduce((s,p)=>s+(p.amount||0),0);
