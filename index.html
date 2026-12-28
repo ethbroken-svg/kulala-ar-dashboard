@@ -30,7 +30,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
 .status-bar { padding: 10px 16px; text-align: center; font-size: 0.85rem; background: #E0F2FE; color: #0369A1; }
 .status-bar.error { background: #FEE2E2; color: #991B1B; }
 .container { padding: 12px; }
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
 .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .card h3 { font-size: 0.7rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
 .card .value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
@@ -51,7 +51,7 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
 .status-overdue { background: #FEE2E2 !important; color: #991B1B; }
 .status-current { background: #DCFCE7 !important; color: #166534; }
 .party-actions { margin-top: 10px; display: flex; justify-content: flex-end; }
-.footer { text-align: center; padding: 20px 12px; color: var(--muted); font-size: 0.75rem; }
+.footer { text-align: center; padding: 20px 12px; color: var(--muted); font-size: 0.75rem; background: #F8FAFC; }
 @media (min-width: 700px) {
   .cards { grid-template-columns: repeat(5, 1fr); }
   .container { max-width: 900px; margin: 0 auto; }
@@ -74,14 +74,6 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
 <div id="statusBar" class="status-bar">Loading data...</div>
 
 <div class="container">
-  <div class="cards">
-    <div class="card total"><h3>Total Outstanding</h3><div class="value" id="totalAmount">₹0</div></div>
-    <div class="card overdue"><h3>Overdue</h3><div class="value" id="overdueAmount">₹0</div></div>
-    <div class="card current"><h3>Current</h3><div class="value" id="currentAmount">₹0</div></div>
-    <div class="card"><h3>Parties</h3><div class="value" id="totalParties">0</div></div>
-    <div class="card overdue"><h3>Overdue Parties</h3><div class="value" id="overdueParties">0</div></div>
-  </div>
-
   <div class="filters" id="filterBar">
     <button class="filter-btn active" data-filter="all">All</button>
     <button class="filter-btn" data-filter="1-15">1-15</button>
@@ -94,6 +86,14 @@ body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background
   <input type="text" class="search" id="searchBox" placeholder="Search party name...">
 
   <div class="party-list" id="partyList"></div>
+
+  <div class="cards">
+    <div class="card total"><h3>Total Outstanding</h3><div class="value" id="totalAmount">₹0</div></div>
+    <div class="card overdue"><h3>Overdue</h3><div class="value" id="overdueAmount">₹0</div></div>
+    <div class="card current"><h3>Current</h3><div class="value" id="currentAmount">₹0</div></div>
+    <div class="card"><h3>Parties</h3><div class="value" id="totalParties">0</div></div>
+    <div class="card overdue"><h3>Overdue Parties</h3><div class="value" id="overdueParties">0</div></div>
+  </div>
 </div>
 
 <div class="footer">Kulala Sales Agency • Jail Road, Mangrol • MO. 99041 29426</div>
